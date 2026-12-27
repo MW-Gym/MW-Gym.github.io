@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MW Gym</title>
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --card2:#F2F2F7; --label:#000; --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.18); --fill:rgba(118,118,128,.12); --tint:#FF3B5C; --blue:#007AFF; --red:#FF3B30;
+  --bar:rgba(249,249,249,.86);
+  --c-oben:#0A84FF; --c-beine:#AF52DE; --c-cardio:#FF9500; --c-schwimmen:#32ADE6; --c-mobility:#34C759; --c-ruhe:#AEAEB2;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1C1C1E; --card2:#2C2C2E; --label:#fff; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
+    --sep:rgba(84,84,88,.6); --fill:rgba(118,118,128,.24); --tint:#FF4D6A; --blue:#0A84FF; --red:#FF453A; --bar:rgba(22,22,24,.86); --c-ruhe:#636366; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--label);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom));min-height:100vh;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1{font-size:34px;font-weight:700;letter-spacing:.37px;margin:12px 0 2px}
+.sub{color:var(--label2);font-size:15px;margin-bottom:16px}
+h2{font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:-.08px;color:var(--label2);margin:28px 16px 7px}
+.card{background:var(--card);border-radius:12px;overflow:hidden}
+.pad{padding:16px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:44px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row.tap:active{background:var(--fill)}
+.grow{flex:1;min-width:0}
+.muted{color:var(--label2)}
+.small{font-size:13px}
+.foot{font-size:13px;color:var(--label2);margin:7px 16px 0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chev{color:var(--label3);font-size:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:12px;background:var(--tint);color:#fff;font-weight:600}
+.btn:active{opacity:.8}
+.btn.plain{background:var(--card);color:var(--blue);font-weight:400}
+.link{color:var(--blue)}
+.danger{color:var(--red)}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Woche */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.wd{font-size:12px;color:var(--label2);font-weight:600}
+.wc{margin:6px auto 0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--fill)}
+.wc.today{box-shadow:0 0 0 2px var(--label) inset}
+.wc.on{color:#fff;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stat{background:var(--card);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:28px;font-weight:700;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--label2)}
+
+/* Segment */
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:16px}
+.seg button{flex:1;height:30px;border-radius:7px;font-size:13px;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);font-weight:600}
+@media (prefers-color-scheme: dark){.seg button.on{background:#636366}}
+
+/* Kalender */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px}
+.calhead b{font-size:20px;font-weight:600}
+.calhead button{color:var(--tint);font-size:24px;width:44px;height:44px}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center}
+.day{height:44px;display:grid;place-items:center;position:relative}
+.day i{font-style:normal;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-variant-numeric:tabular-nums}
+.day.on i{color:#fff;font-weight:600}
+.day.today i{box-shadow:0 0 0 2px var(--tint) inset}
+.day.on.today i{box-shadow:0 0 0 2px var(--card) inset,0 0 0 4px var(--tint)}
+.day .more{position:absolute;bottom:0;display:flex;gap:2px}
+.day .more span{width:5px;height:5px;border-radius:50%}
+.day.future i{color:var(--label3)}
+.big{font-size:44px;font-weight:700;letter-spacing:.3px;line-height:1;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:13px;color:var(--label2)}
+.legend span{display:flex;align-items:center;gap:6px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}
+.mm b{font-size:13px;font-weight:600;color:var(--tint);display:block;margin-bottom:4px}
+.mm .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mm .g s{aspect-ratio:1;border-radius:3px;background:var(--fill);text-decoration:none}
+.mm .g s.x{background:transparent}
+
+/* Ziele */
+.goal b.num{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;border-radius:4px}
+svg.spark{width:100%;height:56px;display:block;margin-top:8px}
+
+/* Tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 0 calc(4px + env(safe-area-inset-bottom));background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);z-index:10}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:500;color:#999;width:80px}
+.tabbar button.on{color:var(--tint)}
+.tabbar svg{width:26px;height:26px}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 12px);background:var(--bg);border-radius:12px 12px 0 0;transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.25,1);z-index:21;display:flex;flex-direction:column;max-width:700px;margin:0 auto}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .sheet{transform:none}
+.sheetbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:.5px solid var(--sep)}
+.sheetbar b{font-weight:600}
+.sheetbar button{color:var(--tint)}
+.sheetbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(30px + env(safe-area-inset-bottom));flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:34px;padding:0 14px;border-radius:17px;background:var(--card);font-size:15px;display:flex;align-items:center;gap:7px}
+.chip.on{color:#fff;font-weight:600}
+input.f,select.f,textarea.f{border:0;background:transparent;outline:none;width:100%;padding:0}
+input.num{width:64px;text-align:right;background:var(--fill);border:0;border-radius:8px;padding:7px 8px;outline:none;font-variant-numeric:tabular-nums}
+input.num:focus,input.f:focus{outline:none}
+input[type=date].f{text-align:right;width:auto;color:var(--tint)}
+.exname{font-weight:600}
+.last{font-size:13px;color:var(--label2);margin-top:2px}
+.setrow{display:flex;align-items:center;gap:8px;padding:6px 16px}
+.setrow .n{width:22px;color:var(--label2);font-size:15px;font-variant-numeric:tabular-nums}
+.setrow .x{color:var(--label2)}
+.mini{color:var(--blue);font-size:15px;padding:10px 16px;display:inline-block}
+.rm{color:var(--label3);font-size:22px;width:30px;height:30px;line-height:30px}
+input[type=range]{width:100%;accent-color:var(--tint)}
+.pval{width:28px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+textarea.f{min-height:70px;resize:none;line-height:1.35}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--card2);color:var(--label);padding:12px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.18);opacity:0;transition:.3s;z-index:30;font-size:15px;font-weight:500}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;color:var(--label2);padding:28px 16px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap" id="view"></div>
+
+<nav class="tabbar" id="tabs">
+  <button data-tab="heute"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Heute</button>
+  <button data-tab="kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Kalender</button>
+  <button data-tab="ziele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Ziele</button>
+  <button data-tab="mehr"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mehr</button>
+</nav>
+
+<div id="modal"><div class="scrim" id="scrim"></div><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+/* ============ Daten ============
+   Alles liegt in localStorage unter KEY. Neue App-Versionen lesen die alten Daten
+   und bringen sie per migrate() auf den aktuellen Stand. Nichts geht bei Updates verloren. */
+const KEY = 'mwgym';
+const SCHEMA = 1;
+const TYPES = {
+  oben:      {label:'Oberkörper', color:'var(--c-oben)',      active:true},
+  beine:     {label:'Beine',      color:'var(--c-beine)',     active:true},
+  cardio:    {label:'Cardio',     color:'var(--c-cardio)',    active:true},
+  schwimmen: {label:'Schwimmen',  color:'var(--c-schwimmen)', active:true},
+  mobility:  {label:'Mobility',   color:'var(--c-mobility)',  active:true},
+  ruhe:      {label:'Ruhetag',    color:'var(--c-ruhe)',      active:false},
+};
+const CARDIO_KINDS = ['Laufen','Laufband','Rad','Schwimmen','Rudern','Crosstrainer','Sonstiges'];
+const PAIN_SPOTS = ['Ellenbogen','Knie','Schienbein','Sprunggelenk','Rücken','Schulter','Sonstiges'];
+const DEFAULTS = {
+  templates:{
+    oben:['Bankdrücken','Klimmzüge','Schulterdrücken','Rudern','Bizeps','Trizeps'],
+    beine:['Pendulum Squat','Beinbeuger','Bulgarian Split Squat','Wadenheben','Copenhagen Plank','Beinheben hängend'],
+    cardio:[], schwimmen:[], mobility:[], ruhe:[]
+  },
+  goals:{handstand:30, run:5}
+};
+
+function blank(){ return {schema:SCHEMA, sessions:[], templates:structuredClone(DEFAULTS.templates), goals:{...DEFAULTS.goals}}; }
+function migrate(d){
+  if(!d || typeof d!=='object') return blank();
+  d.sessions ||= []; d.templates ||= structuredClone(DEFAULTS.templates);
+  for(const k in DEFAULTS.templates) d.templates[k] ||= [];
+  d.goals = {...DEFAULTS.goals, ...(d.goals||{})};
+  // Platz für künftige Umbauten: if(d.schema < 2){ ... }
+  d.schema = SCHEMA;
+  return d;
+}
+function load(){ try{ return migrate(JSON.parse(localStorage.getItem(KEY))); }catch(e){ return blank(); } }
+let db = load();
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('Speichern fehlgeschlagen'); } }
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* ============ Helfer ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const today = () => ymd(new Date());
+const num = v => { if(v===''||v==null) return null; const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?null:n; };
+const de = n => String(Math.round(n*100)/100).replace('.',',');
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const WD = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const longDate = s => parseYmd(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const shortDate = s => parseYmd(s).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+const mondayOf = d => { const x=new Date(d); const w=(x.getDay()+6)%7; x.setDate(x.getDate()-w); return x; };
+const sorted = () => [...db.sessions].sort((a,b)=> b.date.localeCompare(a.date) || (b.created||0)-(a.created||0));
+const byDate = () => { const m={}; for(const s of db.sessions)(m[s.date] ||= []).push(s); return m; };
+const isActive = s => TYPES[s.type]?.active;
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1800); }
+
+function summary(s){
+  const p=[];
+  if(s.exercises?.length) p.push(s.exercises.length+(s.exercises.length===1?' Übung':' Übungen'));
+  for(const c of s.cardio||[]) p.push([c.kind, c.km!=null?de(c.km)+' km':null, c.min!=null?c.min+' min':null].filter(Boolean).join(' '));
+  if(s.handstand) p.push('Handstand '+de(s.handstand)+' s');
+  if(s.pain?.some(x=>x.level>0)) p.push('Schmerz '+Math.max(...s.pain.map(x=>x.level))+'/10');
+  return p.join(' · ') || (s.note ? s.note : '');
+}
+const fmtSets = sets => sets.map(x => (x.w!=null? de(x.w)+' kg × ':'')+(x.r??'?')).join(' · ');
+function lastFor(name, excludeId){
+  const n=name.trim().toLowerCase(); if(!n) return null;
+  for(const s of sorted()){
+    if(s.id===excludeId) continue;
+    const e=(s.exercises||[]).find(e=>e.name.trim().toLowerCase()===n && e.sets.length);
+    if(e) return {date:s.date, sets:e.sets};
+  }
+  return null;
+}
+function allExerciseNames(){
+  const set=new Set(); for(const k in db.templates) db.templates[k].forEach(x=>set.add(x));
+  db.sessions.forEach(s=>(s.exercises||[]).forEach(e=>e.name && set.add(e.name)));
+  return [...set].sort((a,b)=>a.localeCompare(b,'de'));
+}
+function dayColor(list){ const a=list.find(isActive)||list[0]; return TYPES[a.type]?.color || 'var(--c-ruhe)'; }
+
+/* ============ Navigation ============ */
+const ui = { tab:'heute', calMode:'monat', calMonth:new Date(), calYear:new Date().getFullYear() };
+function go(tab){ ui.tab=tab; render(); window.scrollTo(0,0); }
+$('#tabs').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.tab); });
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===ui.tab));
+  $('#view').innerHTML = ({heute:vHeute, kalender:vKalender, ziele:vZiele, mehr:vMehr})[ui.tab]();
+}
+
+/* ============ Heute ============ */
+function vHeute(){
+  const m=byDate(), mon=mondayOf(new Date()), t=today();
+  let week='', count=0;
+  for(let i=0;i<7;i++){
+    const d=new Date(mon); d.setDate(mon.getDate()+i); const k=ymd(d); const list=m[k]||[];
+    const on=list.length>0; if(list.some(isActive)) count++;
+    week+=`<div><div class="wd">${WD[i]}</div><div class="wc ${on?'on':''} ${k===t?'today':''}" style="${on?'background:'+dayColor(list):''}">${d.getDate()}</div></div>`;
+  }
+  const y=new Date().getFullYear(), mo=new Date().getMonth();
+  const daysYear=new Set(), daysMonth=new Set();
+  db.sessions.filter(isActive).forEach(s=>{ const d=parseYmd(s.date); if(d.getFullYear()===y){ daysYear.add(s.date); if(d.getMonth()===mo) daysMonth.add(s.date);} });
+  const recent=sorted().slice(0,12);
+  return `
+  <h1>Heute</h1><div class="sub">${esc(longDate(t))}</div>
+  <div class="card pad"><div class="week">${week}</div></div>
+  <div class="stats">
+    <div class="stat"><b>${count}</b><span>diese Woche</span></div>
+    <div class="stat"><b>${daysMonth.size}</b><span>im ${MONTHS[mo]}</span></div>
+    <div class="stat"><b>${daysYear.size}</b><span>Tage ${y}</span></div>
+  </div>
+  <div style="margin-top:20px"><button class="btn" onclick="openEditor()"><span style="font-size:22px;line-height:0">+</span> Training eintragen</button></div>
+  <h2>Letzte Einheiten</h2>
+  ${recent.length? `<div class="card">${recent.map(rowSession).join('')}</div>` : `<div class="card empty">Noch nichts eingetragen.<br>Dein erstes Training wartet.</div>`}`;
+}
+function rowSession(s){
+  return `<div class="row tap" onclick="openEditor('${s.id}')">
+    <span class="dot" style="background:${TYPES[s.type]?.color}"></span>
+    <div class="grow"><div>${esc(TYPES[s.type]?.label||s.type)}</div><div class="small muted ellipsis">${esc(summary(s))}</div></div>
+    <span class="small muted">${esc(shortDate(s.date))}</span><span class="chev">›</span></div>`;
+}
+
+/* ============ Kalender ============ */
+function vKalender(){
+  return `<h1>Kalender</h1><div class="sub">Jeder Tag zählt</div>
+  <div class="seg"><button class="${ui.calMode==='monat'?'on':''}" onclick="ui.calMode='monat';render()">Monat</button><button class="${ui.calMode==='jahr'?'on':''}" onclick="ui.calMode='jahr';render()">Jahr</button></div>
+  ${ui.calMode==='monat'? vMonat() : vJahr()}`;
+}
+function legend(counts){
+  return `<div class="legend">${Object.entries(TYPES).map(([k,t])=>`<span><i class="dot" style="background:${t.color}"></i>${t.label}${counts?` ${counts[k]||0}`:''}</span>`).join('')}</div>`;
+}
+function vMonat(){
+  const m=byDate(), cm=ui.calMonth, y=cm.getFullYear(), mo=cm.getMonth(), t=today();
+  const first=new Date(y,mo,1), days=new Date(y,mo+1,0).getDate(), lead=(first.getDay()+6)%7;
+  const now=new Date(); const isCur = y===now.getFullYear() && mo===now.getMonth();
+  const isPast = new Date(y,mo+1,1) <= new Date(now.getFullYear(),now.getMonth(),1);
+  const denom = isCur ? now.getDate() : days;
+  let cells=WD.map(w=>`<div class="wd">${w}</div>`).join('')+'<div></div>'.repeat(lead);
+  let active=0; const counts={};
+  for(let d=1; d<=days; d++){
+    const k=`${y}-${pad(mo+1)}-${pad(d)}`, list=m[k]||[];
+    if(list.some(isActive)) active++;
+    [...new Set(list.map(s=>s.type))].forEach(tp=>counts[tp]=(counts[tp]||0)+1);
+    const extra=[...new Set(list.map(s=>s.type))].slice(1);
+    cells+=`<div class="day ${list.length?'on':''} ${k===t?'today':''} ${k>t?'future':''}" onclick="dayTap('${k}')">
+      <i style="${list.length?'background:'+dayColor(list):''}">${d}</i>
+      ${extra.length?`<div class="more">${extra.map(tp=>`<span style="background:${TYPES[tp].color}"></span>`).join('')}</div>`:''}</div>`;
+  }
+  const label = (isCur||isPast) ? `aktiv an ${active} von ${denom} Tagen` : 'noch nicht begonnen';
+  return `<div class="card pad">
+    <div class="calhead"><button onclick="shiftMonth(-1)" aria-label="Vormonat">‹</button><b>${MONTHS[mo]} ${y}</b><button onclick="shiftMonth(1)" aria-label="Nächster Monat">›</button></div>
+    <div class="grid7">${cells}</div></div>
+  <div class="card pad" style="margin-top:16px"><div class="big">${active}<span class="muted" style="font-size:22px;font-weight:600"> / ${denom}</span></div><div class="muted" style="margin-top:4px">${label}</div>${legend(counts)}</div>
+  <div class="foot">Tipp auf einen Tag, um ihn einzutragen oder zu bearbeiten. Ruhetage zählen nicht als Lücke, sie sind Teil des Plans.</div>`;
+}
+function shiftMonth(n){ ui.calMonth=new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth()+n, 1); render(); }
+function dayTap(k){ const l=byDate()[k]; if(l?.length===1) openEditor(l[0].id); else if(l?.length>1) openDayList(k); else openEditor(null,k); }
+function vJahr(){
+  const m=byDate(), y=ui.calYear, now=new Date(), t=today();
+  const isLeap = new Date(y,1,29).getMonth()===1, total=isLeap?366:365;
+  const elapsed = y<now.getFullYear()? total : y>now.getFullYear()? 0 : Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,0,1))/864e5)+1;
+  let active=0; const counts={}; let html='';
+  for(let mo=0; mo<12; mo++){
+    const first=new Date(y,mo,1), days=new Date(y,mo+1,0).getDate(), lead=(first.getDay()+6)%7;
+    let g='<s class="x"></s>'.repeat(lead);
+    for(let d=1; d<=days; d++){
+      const k=`${y}-${pad(mo+1)}-${pad(d)}`, list=m[k]||[];
+      if(list.some(isActive)) active++;
+      [...new Set(list.map(s=>s.type))].forEach(tp=>counts[tp]=(counts[tp]||0)+1);
+      g+=`<s style="${list.length?'background:'+dayColor(list):''}${k===t?';outline:1.5px solid var(--tint);outline-offset:-1.5px':''}"></s>`;
+    }
+    html+=`<div class="mm" onclick="ui.calMode='monat';ui.calMonth=new Date(${y},${mo},1);render()"><b>${MONTHS[mo].slice(0,3)}</b><div class="g">${g}</div></div>`;
+  }
+  return `<div class="card pad">
+    <div class="calhead"><button onclick="ui.calYear--;render()" aria-label="Vorjahr">‹</button><b>${y}</b><button onclick="ui.calYear++;render()" aria-label="Nächstes Jahr">›</button></div>
+    <div class="months">${html}</div></div>
+  <div class="card pad" style="margin-top:16px"><div class="big">${active}<span class="muted" style="font-size:22px;font-weight:600"> / ${elapsed||total}</span></div>
+    <div class="muted" style="margin-top:4px">${elapsed?`aktive Tage, ${elapsed<total?'bisher ':''}von ${elapsed} Tagen im Jahr`:'Jahr hat noch nicht begonnen'}${elapsed?` · ${Math.round(active/elapsed*100)} %`:''}</div>${legend(counts)}</div>`;
+}
+
+/* ============ Ziele ============ */
+function spark(vals, max, color){
+  if(vals.length<2) return '';
+  const W=300,H=56,p=4, mx=Math.max(max||0,...vals)||1;
+  const pts=vals.map((v,i)=>[p+i*(W-2*p)/(vals.length-1), H-p-(v/mx)*(H-2*p)]);
+  const d=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="${color}"/>`).join('')}</svg>`;
+}
+function vZiele(){
+  const asc=[...db.sessions].sort((a,b)=>a.date.localeCompare(b.date));
+  const hs=asc.filter(s=>s.handstand>0).map(s=>({d:s.date,v:s.handstand}));
+  const runs=asc.flatMap(s=>(s.cardio||[]).filter(c=>/lauf/i.test(c.kind)&&c.km>0).map(c=>({d:s.date,v:c.km})));
+  const hsBest=Math.max(0,...hs.map(x=>x.v)), runBest=Math.max(0,...runs.map(x=>x.v));
+  const g=db.goals;
+  const card=(title,best,unit,goal,list,color,hint)=>`
+    <div class="card pad goal" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px">${title}</b><span class="small muted">Ziel ${de(goal)} ${unit}</span></div>
+      <div style="margin-top:6px"><b class="num">${de(best)}</b> <span class="muted">${unit} Bestwert</span></div>
+      <div class="bar"><i style="width:${Math.min(100,best/goal*100)}%;background:${color}"></i></div>
+      <div class="small muted">${best>=goal?'Ziel erreicht. Zeit für ein neues.':`Noch ${de(Math.max(0,goal-best))} ${unit} bis zum Ziel`}</div>
+      ${spark(list.slice(-14).map(x=>x.v), goal, color)}
+      ${list.length? '' : `<div class="small muted" style="margin-top:8px">${hint}</div>`}
+    </div>`;
+  // Schmerzen pro Stelle
+  const pain={};
+  asc.forEach(s=>(s.pain||[]).forEach(p=>(pain[p.loc] ||= []).push({d:s.date,v:p.level})));
+  const painRows=Object.entries(pain).map(([loc,l])=>{
+    const last=l.at(-1).v, prev=l.length>1? l.slice(-4,-1).reduce((a,b)=>a+b.v,0)/Math.min(3,l.length-1) : null;
+    const trend = prev==null? '' : last<prev-0.5? '<span style="color:var(--c-mobility)">besser</span>' : last>prev+0.5? '<span class="danger">schlechter</span>' : 'gleich';
+    return `<div class="pad" style="padding-bottom:8px"><div style="display:flex;justify-content:space-between"><b>${esc(loc)}</b><span class="muted small">zuletzt ${last}/10 ${trend?'· '+trend:''}</span></div>${spark(l.slice(-14).map(x=>x.v),10,'var(--red)')}</div>`;
+  }).join('<div style="border-top:.5px solid var(--sep);margin-left:16px"></div>');
+  return `<h1>Ziele</h1><div class="sub">Können statt Spiegel</div>
+    ${card('Freier Handstand',hsBest,'s',g.handstand,hs,'var(--c-beine)','Trag beim Training deine beste Handstand-Zeit ein.')}
+    ${card('Laufen am Stück',runBest,'km',g.run,runs,'var(--c-cardio)','Trag einen Lauf unter Cardio mit Kilometern ein.')}
+    <h2>Schmerzen</h2>
+    ${painRows? `<div class="card">${painRows}</div>` : `<div class="card empty">Keine Schmerzen eingetragen.</div>`}
+    <div class="foot">Der Trend vergleicht den letzten Wert mit dem Schnitt der drei davor.</div>`;
+}
+
+/* ============ Mehr ============ */
+function vMehr(){
+  const n=db.sessions.length;
+  return `<h1>Mehr</h1><div class="sub">${n} ${n===1?'Eintrag':'Einträge'} gespeichert</div>
+  <h2>Ziele</h2>
+  <div class="card">
+    <div class="row"><div class="grow">Handstand</div><input class="num" inputmode="decimal" value="${de(db.goals.handstand)}" onchange="setGoal('handstand',this.value)"><span class="muted">s</span></div>
+    <div class="row"><div class="grow">Laufen</div><input class="num" inputmode="decimal" value="${de(db.goals.run)}" onchange="setGoal('run',this.value)"><span class="muted">km</span></div>
+  </div>
+  <h2>Vorlagen</h2>
+  <div class="card">${['oben','beine','cardio','schwimmen','mobility'].map(k=>`
+    <div class="row tap" onclick="openTemplate('${k}')"><span class="dot" style="background:${TYPES[k].color}"></span><div class="grow">${TYPES[k].label}</div><span class="muted small">${db.templates[k].length} Übungen</span><span class="chev">›</span></div>`).join('')}</div>
+  <div class="foot">Wählst du beim Eintragen eine Art, werden ihre Übungen automatisch eingefügt.</div>
+  <h2>Datensicherung</h2>
+  <div class="card">
+    <div class="row tap" onclick="exportData()"><div class="grow link">Daten exportieren</div></div>
+    <div class="row tap" onclick="$('#importFile').click()"><div class="grow link">Daten importieren</div></div>
+  </div>
+  <div class="foot">Deine Daten liegen nur auf diesem Gerät. Exportier sie ab und zu, zum Beispiel in die Dateien-App oder iCloud. So kannst du sie auch auf ein anderes Gerät mitnehmen.</div>
+  <h2>Installieren</h2>
+  <div class="card pad small muted" style="line-height:1.45">iPhone und iPad: In Safari auf <b style="color:var(--label)">Teilen</b> tippen, dann <b style="color:var(--label)">Zum Home-Bildschirm</b>. Danach öffnet sich die App im Vollbild mit eigenem Symbol.</div>
+  <h2>Gefahrenzone</h2>
+  <div class="card"><div class="row tap" onclick="wipe()"><div class="grow danger">Alle Daten löschen</div></div></div>
+  <div class="foot" style="margin-bottom:24px">MW Gym · Datenversion ${SCHEMA}</div>`;
+}
+function setGoal(k,v){ const n=num(v); if(n>0){ db.goals[k]=n; persist(); toast('Ziel gespeichert'); } else render(); }
+function exportData(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const name=`mwgym-backup-${today()}.json`;
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],title:name}).catch(()=>{}); return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('#importFile').addEventListener('change', async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    const data=migrate(JSON.parse(await f.text()));
+    if(!Array.isArray(data.sessions)) throw 0;
+    if(!confirm(`${data.sessions.length} Einträge importieren? Die Daten auf diesem Gerät werden dabei ersetzt.`)) return;
+    db=data; persist(); render(); toast('Import fertig');
+  }catch(err){ alert('Diese Datei konnte nicht gelesen werden.'); }
+});
+function wipe(){ if(confirm('Wirklich alle Trainings löschen? Das geht nicht rückgängig. Exportier vorher lieber deine Daten.')){ db=blank(); persist(); render(); toast('Gelöscht'); } }
+
+/* ============ Sheets ============ */
+function openSheet(html){ $('#sheet').innerHTML=html; $('#modal').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeSheet(){ $('#modal').classList.remove('open'); document.body.style.overflow=''; ed=null; }
+$('#scrim').addEventListener('click', closeSheet);
+
+function openDayList(k){
+  const l=byDate()[k];
+  openSheet(`<div class="sheetbar"><button onclick="closeSheet()">Fertig</button><b>${esc(shortDate(k))}</b><button onclick="openEditor(null,'${k}')">Neu</button></div>
+  <div class="sheetbody"><h2>Einheiten</h2><div class="card">${l.map(rowSession).join('')}</div></div>`);
+}
+function openTemplate(k){
+  openSheet(`<div class="sheetbar"><button onclick="closeSheet()">Abbrechen</button><b>${TYPES[k].label}</b><button style="font-weight:600" onclick="saveTemplate('${k}')">Sichern</button></div>
+  <div class="sheetbody"><h2>Übungen, eine pro Zeile</h2><div class="card pad"><textarea class="f" id="tpl" style="min-height:240px">${esc(db.templates[k].join('\n'))}</textarea></div>
+  <div class="foot">Reihenfolge wie im Gym. Leere Zeilen werden ignoriert.</div></div>`);
+}
+function saveTemplate(k){ db.templates[k]=$('#tpl').value.split('\n').map(s=>s.trim()).filter(Boolean); persist(); closeSheet(); render(); toast('Vorlage gespeichert'); }
+
+/* ============ Editor ============ */
+let ed=null;
+function openEditor(id, date){
+  const src=id? db.sessions.find(s=>s.id===id) : null;
+  ed = src? structuredClone(src) : {id:null, date:date||today(), type:'', exercises:[], cardio:[], pain:[], handstand:null, note:''};
+  drawEditor();
+  $('#modal').classList.add('open'); document.body.style.overflow='hidden';
+}
+function drawEditor(){
+  const names=allExerciseNames();
+  const s=ed;
+  const exHtml=s.exercises.map((e,i)=>{
+    const last=lastFor(e.name, s.id);
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="row"><div class="grow"><input class="f exname" list="exlist" placeholder="Übung" value="${esc(e.name)}" data-p="exercises.${i}.name" onchange="drawEditor()">
+        <div class="last">${last? `Letztes Mal (${esc(shortDate(last.date))}): ${esc(fmtSets(last.sets))}` : 'Noch kein Vorwert'}</div></div>
+        <button class="rm" onclick="ed.exercises.splice(${i},1);drawEditor()" aria-label="Übung entfernen">×</button></div>
+      ${e.sets.map((x,j)=>`<div class="setrow"><span class="n">${j+1}</span>
+        <input class="num" inputmode="decimal" placeholder="${last?.sets[j]?.w!=null?de(last.sets[j].w):''}" value="${x.w!=null?de(x.w):''}" data-p="exercises.${i}.sets.${j}.w" data-n="1"><span class="x">kg ×</span>
+        <input class="num" inputmode="numeric" placeholder="${last?.sets[j]?.r??''}" value="${x.r??''}" data-p="exercises.${i}.sets.${j}.r" data-n="1"><span class="x grow">Wdh</span>
+        <button class="rm" onclick="ed.exercises[${i}].sets.splice(${j},1);drawEditor()" aria-label="Satz entfernen">−</button></div>`).join('')}
+      <div><button class="mini" onclick="addSet(${i})">+ Satz</button>${last && !e.sets.some(x=>x.w!=null||x.r!=null)?`<button class="mini" onclick="copyLast(${i})">Wie letztes Mal</button>`:''}</div>
+    </div>`;
+  }).join('');
+  const cardioHtml=s.cardio.map((c,i)=>`<div class="row">
+      <select class="f" style="flex:1" data-p="cardio.${i}.kind">${CARDIO_KINDS.map(k=>`<option ${k===c.kind?'selected':''}>${k}</option>`).join('')}</select>
+      <input class="num" inputmode="numeric" placeholder="min" value="${c.min??''}" data-p="cardio.${i}.min" data-n="1"><span class="x muted">min</span>
+      <input class="num" inputmode="decimal" placeholder="km" value="${c.km!=null?de(c.km):''}" data-p="cardio.${i}.km" data-n="1"><span class="x muted">km</span>
+      <button class="rm" onclick="ed.cardio.splice(${i},1);drawEditor()">×</button></div>`).join('');
+  const painHtml=s.pain.map((p,i)=>`<div class="pad" style="padding-top:10px;padding-bottom:10px;${i?'border-top:.5px solid var(--sep)':''}">
+      <div style="display:flex;gap:10px;align-items:center"><select class="f" style="flex:1" data-p="pain.${i}.loc">${PAIN_SPOTS.map(k=>`<option ${k===p.loc?'selected':''}>${k}</option>`).join('')}</select>
+      <span class="pval" id="pv${i}">${p.level}</span><span class="muted small">/10</span><button class="rm" onclick="ed.pain.splice(${i},1);drawEditor()">×</button></div>
+      <input type="range" min="0" max="10" step="1" value="${p.level}" data-p="pain.${i}.level" data-n="1" oninput="$('#pv${i}').textContent=this.value"></div>`).join('');
+  openSheet(`<div class="sheetbar"><button onclick="closeSheet()">Abbrechen</button><b>${s.id?'Bearbeiten':'Neues Training'}</b><button style="font-weight:600" onclick="saveSession()">Sichern</button></div>
+  <div class="sheetbody">
+    <datalist id="exlist">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <h2>Wann</h2>
+    <div class="card"><div class="row"><div class="grow">Datum</div><input type="date" class="f" value="${s.date}" data-p="date"></div></div>
+    <h2>Art</h2>
+    <div class="chips">${Object.entries(TYPES).map(([k,t])=>`<button class="chip ${s.type===k?'on':''}" style="${s.type===k?'background:'+t.color:''}" onclick="pickType('${k}')"><i class="dot" style="background:${s.type===k?'#fff':t.color}"></i>${t.label}</button>`).join('')}</div>
+    ${s.type==='ruhe'? '' : `
+    <h2>Übungen</h2>${exHtml}
+    <div class="card"><div class="row tap" onclick="addExercise()"><div class="grow link">+ Übung hinzufügen</div></div>
+      ${db.templates[s.type]?.length && s.exercises.length===0 ? `<div class="row tap" onclick="loadTemplate()"><div class="grow link">Vorlage ${esc(TYPES[s.type].label)} laden</div></div>`:''}</div>
+    <h2>Cardio</h2>
+    <div class="card">${cardioHtml}<div class="row tap" onclick="addCardio()"><div class="grow link">+ Cardio hinzufügen</div></div></div>
+    <h2>Handstand</h2>
+    <div class="card"><div class="row"><div class="grow">Beste Zeit frei</div><input class="num" inputmode="decimal" placeholder="s" value="${s.handstand!=null?de(s.handstand):''}" data-p="handstand" data-n="1"><span class="muted">s</span></div></div>`}
+    <h2>Schmerzen</h2>
+    <div class="card">${painHtml}<div class="row tap" onclick="ed.pain.push({loc:'Ellenbogen',level:3});drawEditor()"><div class="grow link">+ Schmerz eintragen</div></div></div>
+    <h2>Notiz</h2>
+    <div class="card pad"><textarea class="f" placeholder="Wie lief's? Energie, Schlaf, Auffälligkeiten" data-p="note">${esc(s.note||'')}</textarea></div>
+    ${s.id?`<div style="margin-top:28px"><button class="btn plain danger" onclick="deleteSession()">Training löschen</button></div>`:''}
+  </div>`);
+}
+// Eingaben direkt ins Modell schreiben, ohne neu zu zeichnen (Fokus bleibt)
+$('#sheet').addEventListener('input', e=>{
+  const el=e.target, p=el.dataset.p; if(!p || !ed) return;
+  const keys=p.split('.'); let o=ed; for(let i=0;i<keys.length-1;i++) o=o[keys[i]];
+  o[keys.at(-1)] = el.dataset.n? num(el.value) : el.value;
+});
+$('#sheet').addEventListener('change', e=>{ if(e.target.matches('select[data-p]')) e.target.dispatchEvent(new Event('input',{bubbles:true})); });
+
+function pickType(k){
+  ed.type=k;
+  if(k==='cardio' && !ed.cardio.length) ed.cardio.push({kind:'Rad', min:60, km:null});
+  if(k==='schwimmen' && !ed.cardio.length) ed.cardio.push({kind:'Schwimmen', min:null, km:null});
+  if(ed.exercises.length===0 && db.templates[k]?.length) loadTemplate(false);
+  drawEditor();
+}
+function loadTemplate(redraw=true){ ed.exercises=db.templates[ed.type].map(n=>({name:n, sets:[{w:null,r:null}]})); if(redraw) drawEditor(); }
+function addExercise(){ ed.exercises.push({name:'',sets:[{w:null,r:null}]}); drawEditor(); const ins=document.querySelectorAll('.exname'); ins[ins.length-1]?.focus(); }
+function addSet(i){ const s=ed.exercises[i].sets, l=s.at(-1); s.push(l? {...l} : {w:null,r:null}); drawEditor(); }
+function copyLast(i){ const l=lastFor(ed.exercises[i].name, ed.id); if(l){ ed.exercises[i].sets=l.sets.map(x=>({...x})); drawEditor(); } }
+function addCardio(){ ed.cardio.push({kind:'Laufen',min:null,km:null}); drawEditor(); }
+
+function saveSession(){
+  document.activeElement?.blur();
+  const s=ed;
+  if(!s.type){ toast('Wähle zuerst die Art'); return; }
+  s.exercises=s.exercises.map(e=>({name:e.name.trim(), sets:e.sets.filter(x=>x.w!=null||x.r!=null)})).filter(e=>e.name && e.sets.length);
+  s.cardio=s.cardio.filter(c=>c.min!=null||c.km!=null);
+  s.pain=s.pain.map(p=>({loc:p.loc, level:Number(p.level)||0}));
+  if(s.type==='ruhe'){ s.exercises=[]; s.cardio=[]; s.handstand=null; }
+  if(s.id){ const i=db.sessions.findIndex(x=>x.id===s.id); db.sessions[i]=s; }
+  else { s.id=uid(); s.created=Date.now(); db.sessions.push(s); }
+  persist(); closeSheet(); render(); toast('Gespeichert');
+}
+function deleteSession(){
+  if(!confirm('Dieses Training löschen?')) return;
+  db.sessions=db.sessions.filter(x=>x.id!==ed.id); persist(); closeSheet(); render(); toast('Gelöscht');
+}
+
+render();
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
